@@ -1,0 +1,27 @@
+# Environment variables
+.env
+
+# Virtual environment
+venv/
+
+# Data files (may contain sensitive info)
+data/
+
+# Logs
+logs/
+
+# Python cache
+__pycache__/
+
+# Round metadata (score.json should stay in round root, not in project)
+score.json
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS files
+.DS_Store
+Thumbs.db

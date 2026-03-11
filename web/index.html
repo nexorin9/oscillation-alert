@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oscillation Alert - Health Risk Predictor</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f5f7fa;
+            color: #333;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            color: #2c3e50;
+            font-size: 28px;
+        }
+
+        header p {
+            color: #7f8c8d;
+            margin-top: 10px;
+        }
+
+        .card {
+            background-color: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .card h2 {
+            color: #34495e;
+            font-size: 20px;
+            border-bottom: 2px solid #ecf0f1;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        /* Input Form */
+        .input-section {
+            display: flex;
+            gap: 20px;
+            flex-wrap: wrap;
+        }
+
+        .input-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .input-label {
+            display: block;
+            margin-bottom: 8px;
+            color: #5d6d7e;
+            font-weight: 500;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-secondary {
+            background-color: #95a5a6;
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+        }
+
+        input[type="file"] {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+        }
+
+        select {
+            display: block;
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+        }
+
+        textarea {
+            display: block;
+            width: 100%;
+            height: 120px;
+            padding: 8px;
+            border: 1px solid #bdc3c7;
+            border-radius: 6px;
+            resize: vertical;
+        }
+
+        /* Features Display */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .feature-item {
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+        }
+
+        .feature-name {
+            color: #7f8c8d;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+
+        .feature-value {
+            color: #2c3e50;
+            font-size: 18px;
+            font-weight: bold;
+        }
+
+        .feature-score {
+            display: inline-block;
+            width: 60px;
+            height: 8px;
+            background-color: #ecf0f1;
+            border-radius: 4px;
+            overflow: hidden;
+            vertical-align: middle;
+            margin-left: 10px;
+        }
+
+        .feature-score-bar {
+            height: 100%;
+            background-color: #27ae60;
+        }
+
+        /* Risk Prediction */
+        .risk-display {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-top: 20px;
+        }
+
+        .risk-score-container {
+            text-align: center;
+        }
+
+        .gauge {
+            width: 150px;
+            height: 80px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-bg {
+            width: 160px;
+            height: 160px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #27ae60 0deg,
+                #f39c12 180deg,
+                #e74c3c 360deg
+            );
+            position: absolute;
+            left: -5px;
+            top: -5px;
+        }
+
+        .gauge-center {
+            width: 100px;
+            height: 100px;
+            background-color: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 25px;
+            left: 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+        }
+
+        .gauge-value {
+            font-size: 36px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+
+        .gauge-label {
+            font-size: 14px;
+            color: #7f8c8d;
+        }
+
+        .risk-level {
+            margin-top: 10px;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            font-size: 16px;
+        }
+
+        .risk-low { background-color: #d5f5e3; color: #27ae60; }
+        .risk-medium { background-color: #fdfae6; color: #f39c12; }
+        .risk-high { background-color: #fadbd8; color: #e74c3c; }
+
+        /* Results */
+        .report-text {
+            white-space: pre-wrap;
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        .timestamp {
+            font-size: 12px;
+            color: #bdc3c7;
+            margin-top: 10px;
+        }
+
+        /* Loading */
+        .loader {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .loader.active {
+            display: block;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #ecf0f1;
+            border-top-color: #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Status */
+        .status-bar {
+            text-align: center;
+            padding: 10px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+        }
+
+        .status-success { background-color: #d5f5e3; color: #27ae60; }
+        .status-error { background-color: #fadbd8; color: #e74c3c; }
+
+        /* API Key Input */
+        .api-section {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #f8fafc;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Oscillation Alert</h1>
+            <p>从日常作息时间序列自动推断健康风险</p>
+        </header>
+
+        <!-- Status Bar -->
+        <div id="statusBar" class="status-bar" style="display: none;"></div>
+
+        <!-- Input Section -->
+        <div class="card">
+            <h2>输入数据</h2>
+            <div class="input-section">
+                <div class="input-group">
+                    <label class="input-label">上传 JSON 文件</label>
+                    <input type="file" id="fileInput" accept=".json">
+                </div>
+                <div class="input-group">
+                    <label class="input-label">模拟数据天数</label>
+                    <select id="simulateDays">
+                        <option value="7">7 天</option>
+                        <option value="14">14 天</option>
+                        <option value="30">30 天</option>
+                    </select>
+                </div>
+            </div>
+            <div class="input-section" style="margin-top: 20px;">
+                <div class="input-group">
+                    <label class="input-label">手动输入 JSON</label>
+                    <textarea id="manualInput" placeholder='{"records": [{"date": "2026-03-10", "sleep_time": "23:30", "wake_time": "07:00", "activity_level": 5}]}'></textarea>
+                </div>
+            </div>
+            <div class="btn-group">
+                <button class="btn btn-primary" id="analyzeBtn">开始分析</button>
+                <button class="btn btn-secondary" id="healthCheckBtn">检查服务</button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loader" class="loader">
+            <div class="spinner"></div>
+            <p>正在分析...</p>
+        </div>
+
+        <!-- Features Section -->
+        <div class="card" id="featuresSection" style="display: none;">
+            <h2>提取特征</h2>
+            <div class="features-grid">
+                <div class="feature-item">
+                    <span class="feature-name">晨起时间波动</span>
+                    <div class="feature-value"><span id="wakeVariability">-</span></div>
+                    <div class="feature-score" id="wakeScoreBar">
+                        <div class="feature-score-bar"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-name">睡眠碎片化</span>
+                    <div class="feature-value"><span id="fragmentation">-</span></div>
+                    <div class="feature-score" id="fragScoreBar">
+                        <div class="feature-score-bar"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-name">昼夜节律规律性</span>
+                    <div class="feature-value"><span id="circadian">-</span></div>
+                    <div class="feature-score" id="circScoreBar">
+                        <div class="feature-score-bar"></div>
+                    </div>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-name">活动模式特征</span>
+                    <div class="feature-value"><span id="activityPattern">-</span></div>
+                    <div class="feature-score" id="actScoreBar">
+                        <div class="feature-score-bar"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Risk Prediction Section -->
+        <div class="card" id="riskSection" style="display: none;">
+            <h2>风险预测</h2>
+            <div class="risk-display">
+                <div class="gauge-container">
+                    <div class="gauge">
+                        <div class="gauge-bg"></div>
+                        <div class="gauge-center">
+                            <span class="gauge-value" id="riskScore">0</span>
+                            <span class="gauge-label">风险评分</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="risk-info">
+                    <label class="input-label">风险等级</label>
+                    <div class="risk-level risk-low" id="riskLevelDisplay">
+                        <span id="riskLevelText">低风险</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Section -->
+        <div class="card" id="resultsSection" style="display: none;">
+            <h2>健康建议报告</h2>
+            <div class="report-text" id="reportText"></div>
+            <div class="timestamp" id="reportTimestamp"></div>
+        </div>
+
+        <!-- API Key Section -->
+        <div class="card">
+            <h2>API 配置（可选）</h2>
+            <p style="font-size: 14px; color: #7f8c8d;">如果提供 API 密钥，系统将使用 LLM 生成更详细的健康解释报告。</p>
+            <div class="api-section">
+                <label class="input-label">LLM API Key</label>
+                <input type="password" id="apiKeyInput" placeholder="输入 OpenAI 或 Anthropic API key">
+                <select id="apiProvider" style="margin-top: 10px;">
+                    <option value="openai">OpenAI</option>
+                    <option value="anthropic">Anthropic</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <footer style="text-align: center; margin-top: 30px; color: #7f8c8d;">
+            <p>Oscillation Alert v1.0.0 | FastAPI Backend: http://localhost:8000</p>
+        </footer>
+    </div>
+
+    <script>
+        // API Configuration
+        const API_BASE_URL = 'http://localhost:8000';
+
+        // State
+        let currentResults = null;
+
+        // Elements
+        const analyzeBtn = document.getElementById('analyzeBtn');
+        const healthCheckBtn = document.getElementById('healthCheckBtn');
+        const loader = document.getElementById('loader');
+        const statusBar = document.getElementById('statusBar');
+        const fileInput = document.getElementById('fileInput');
+        const simulateDays = document.getElementById('simulateDays');
+        const manualInput = document.getElementById('manualInput');
+        const apiKeyInput = document.getElementById('apiKeyInput');
+        const apiProvider = document.getElementById('apiProvider');
+
+        // UI Sections
+        const featuresSection = document.getElementById('featuresSection');
+        const riskSection = document.getElementById('riskSection');
+        const resultsSection = document.getElementById('resultsSection');
+
+        // Health Check Function
+        async function checkHealth() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/health`);
+                if (response.ok) {
+                    showStatus('服务正常运行', 'success');
+                } else {
+                    showStatus('服务异常', 'error');
+                }
+            } catch (e) {
+                showStatus(`无法连接到 API: ${e.message}`, 'error');
+            }
+        }
+
+        // Show Status
+        function showStatus(message, type) {
+            statusBar.textContent = message;
+            statusBar.className = `status-bar status-${type}`;
+            statusBar.style.display = 'block';
+
+            setTimeout(() => {
+                statusBar.style.display = 'none';
+            }, 3000);
+        }
+
+        // Update Gauge
+        function updateGauge(score) {
+            const gaugeScore = document.getElementById('riskScore');
+            const riskLevelText = document.getElementById('riskLevelText');
+            const riskLevelDisplay = document.getElementById('riskLevelDisplay');
+
+            gaugeScore.textContent = score.toFixed(1);
+
+            let level, colorClass;
+            if (score < 3) {
+                level = '低风险';
+                colorClass = 'risk-low';
+            } else if (score < 7) {
+                level = '中等风险';
+                colorClass = 'risk-medium';
+            } else {
+                level = '高风险';
+                colorClass = 'risk-high';
+            }
+
+            riskLevelText.textContent = level;
+            riskLevelDisplay.className = `risk-level ${colorClass}`;
+        }
+
+        // Update Feature Bar
+        function updateFeatureBar(elementId, value) {
+            const bar = document.getElementById(`${elementId}Bar`);
+            const scoreBar = bar.querySelector('.feature-score-bar');
+            const maxScore = 10;
+            const percentage = Math.min(100, (value / maxScore) * 100);
+
+            scoreBar.style.width = `${percentage}%`;
+        }
+
+        // Update Features
+        function updateFeatures(features) {
+            document.getElementById('wakeVariability').textContent = features['晨起时间波动']?.standard_deviation || '-';
+            updateFeatureBar('wake', features['晨起时间波动']?.standard_deviation || 0);
+
+            document.getElementById('fragmentation').textContent = features['睡眠碎片化']?.fragmentation_score || '-';
+            updateFeatureBar('frag', features['睡眠碎片化']?.fragmentation_score || 0);
+
+            document.getElementById('circadian').textContent = features['昼夜节律规律性']?.circadian_rhythm_score || '-';
+            updateFeatureBar('circ', features['昼夜节律规律性']?.circadian_rhythm_score || 0);
+
+            document.getElementById('activityPattern').textContent = features['活动模式特征']?.regularity_score || '-';
+            updateFeatureBar('act', features['活动模式特征']?.regularity_score || 0);
+        }
+
+        // Update Results
+        function updateResults(prediction, report) {
+            updateGauge(prediction.risk_score);
+            updateFeatures(featuresSection.dataset.features ? JSON.parse(featuresSection.dataset.features) : {});
+
+            document.getElementById('reportText').textContent = report.text_report;
+            document.getElementById('reportTimestamp').textContent = `生成时间: ${report.generated_at}`;
+        }
+
+        // Analyze Data
+        async function analyzeData() {
+            loader.classList.add('active');
+
+            // Hide sections initially
+            featuresSection.style.display = 'none';
+            riskSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+
+            try {
+                const apiKey = apiKeyInput.value.trim() || undefined;
+                const provider = apiProvider.value;
+
+                let data, simulateDaysCount;
+
+                if (fileInput.files.length > 0) {
+                    // File upload
+                    const file = fileInput.files[0];
+                    const content = await file.text();
+                    data = JSON.parse(content);
+
+                    const response = await fetch(`${API_BASE_URL}/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data })
+                    });
+
+                    if (!response.ok) throw new Error(`Analysis failed: ${response.statusText}`);
+                    currentResults = await response.json();
+                } else if (manualInput.value.trim()) {
+                    // Manual input
+                    const parsedData = JSON.parse(manualInput.value);
+
+                    const response = await fetch(`${API_BASE_URL}/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ data: parsedData, model_type: 'linear', provider })
+                    });
+
+                    if (!response.ok) throw new Error(`Analysis failed: ${response.statusText}`);
+                    currentResults = await response.json();
+                } else {
+                    // Simulate
+                    simulateDaysCount = parseInt(simulateDays.value);
+
+                    const response = await fetch(`${API_BASE_URL}/analyze`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ simulate_days: simulateDaysCount, model_type: 'linear', provider })
+                    });
+
+                    if (!response.ok) throw new Error(`Analysis failed: ${response.statusText}`);
+                    currentResults = await response.json();
+                }
+
+                // Update UI
+                const features = currentResults.features;
+                const prediction = currentResults.prediction;
+                const report = currentResults.report;
+
+                featuresSection.dataset.features = JSON.stringify(features);
+                updateFeatures(features);
+                featuresSection.style.display = 'block';
+
+                updateGauge(prediction.risk_score);
+                riskSection.style.display = 'block';
+
+                document.getElementById('reportText').textContent = report.text_report;
+                document.getElementById('reportTimestamp').textContent = `生成时间: ${report.generated_at}`;
+                resultsSection.style.display = 'block';
+
+                showStatus('分析完成', 'success');
+
+            } catch (e) {
+                console.error(e);
+                showStatus(`分析失败: ${e.message}`, 'error');
+            } finally {
+                loader.classList.remove('active');
+            }
+        }
+
+        // Event Listeners
+        healthCheckBtn.addEventListener('click', checkHealth);
+        analyzeBtn.addEventListener('click', analyzeData);
+
+        // Initialize
+        checkHealth();
+    </script>
+</body>
+</html>
